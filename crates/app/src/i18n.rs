@@ -98,9 +98,10 @@ pub fn t(text: &str) -> String {
         "EDITED" => "\u{7f16}\u{8f91}\u{65f6}\u{95f4}",
         _ => text,
     }
+    .to_string()
 }
 
-pub fn t_static(text: &str) -> &'static str {
+pub fn t_static(text: &'static str) -> &'static str {
     if language() == Language::English {
         return text;
     }
