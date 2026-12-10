@@ -104,17 +104,19 @@ impl HomeView {
         let mut row = ui.new_child(egui::UiBuilder::new().max_rect(top).layout(egui::Layout::left_to_right(egui::Align::Center)));
         use chrono::Timelike;
         let greeting = match chrono::Local::now().hour() {
-            5..=11 => "Good morning",
-            12..=17 => "Good afternoon",
-            _ => "Good evening",
+            5..=11 => crate::i18n::t("Good morning"),
+            12..=17 => crate::i18n::t("Good afternoon"),
+            _ => crate::i18n::t("Good evening"),
         };
         row.label(RichText::new(greeting).size(26.0).strong().color(theme::TEXT));
         row.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
-            if pill_button(ui, "Go live ▶", true).clicked() {
+            let go_live = crate::i18n::t("Go live");
+            if pill_button(ui, &format!("{go_live} ▶"), true).clicked() {
                 out.push(HomeAction::GoLive);
             }
-            if pill_button(ui, "Open library", false).clicked() {
+            let open_library = crate::i18n::t("Open library");
+            if pill_button(ui, &open_library, false).clicked() {
                 out.push(HomeAction::GoLibrary);
             }
         });
@@ -134,10 +136,10 @@ impl HomeView {
         let mut ui = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::top_down(egui::Align::Min)));
         let ui = &mut ui;
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Recent mixes").size(16.0).strong().color(theme::TEXT));
+            ui.label(RichText::new(crate::i18n::t("Recent mixes")).size(16.0).strong().color(theme::TEXT));
             ui.label(RichText::new(mixes.len().to_string()).size(13.0).color(theme::TEXT_DIM));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.add(egui::TextEdit::singleline(&mut self.filter).hint_text("Search mixes").desired_width(220.0));
+                ui.add(egui::TextEdit::singleline(&mut self.filter).hint_text(crate::i18n::t("Search mixes")).desired_width(220.0));
             });
         });
         ui.add_space(10.0);

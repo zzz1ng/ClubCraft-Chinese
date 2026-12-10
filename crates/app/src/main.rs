@@ -14,6 +14,7 @@ mod home;
 mod importer;
 mod interop;
 mod jobs;
+mod i18n;
 mod library_view;
 mod live;
 mod mashup;

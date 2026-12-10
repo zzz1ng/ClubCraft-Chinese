@@ -4,6 +4,8 @@
 
 <h1 align="center">ClubCraft</h1>
 
+> **简体中文界面实验版**：本仓库基于 [beneaze/ClubCraft](https://github.com/beneaze/ClubCraft)，加入了部分简体中文界面，默认中文。启动后可在 **设置 → 通用 → 界面语言**切换语言。此版本由社区维护，非上游官方发行版。
+
 <p align="center">
   <b>DJ software with studio-grade stem separation: plan mixes like DJ.Studio, play them like VirtualDJ, rebuilt in Rust.</b><br>
   Separate tracks into vocals, melody, bass and drums, let the analysis find the beats, keys, drops and mix points,<br>

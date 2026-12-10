@@ -124,6 +124,8 @@ impl AudioFormat {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Prefs {
+    /// User interface language.
+    pub language: crate::i18n::Language,
     pub preview_output: clubcraft_engine::command::PreviewOutput,
     // ------------------------------------------------------------ general / display
     pub key_notation: KeyNotation,
@@ -188,6 +190,7 @@ pub struct Prefs {
 impl Default for Prefs {
     fn default() -> Self {
         Prefs {
+            language: crate::i18n::Language::Chinese,
             preview_output: Default::default(),
             key_notation: KeyNotation::Camelot,
             ui_scale: 1.0,

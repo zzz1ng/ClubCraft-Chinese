@@ -166,11 +166,13 @@ pub struct App {
 
 impl App {
     pub fn new(cc: &eframe::CreationContext<'_>) -> anyhow::Result<App> {
+        let prefs = crate::prefs::Prefs::load();
+        crate::i18n::set_language(prefs.language);
+        crate::i18n::configure_fonts(&cc.egui_ctx);
         theme::apply(&cc.egui_ctx);
         let lib = Library::open_default()?;
         let mut sh = Shared { deck_count: 2, ..Default::default() };
         sh.reload(&lib);
-        let prefs = crate::prefs::Prefs::load();
         let job_settings = prefs_job_settings(&prefs);
         let jobs = Jobs::new(job_settings);
         // Start on the home page (preference), otherwise where the user left off.
@@ -457,6 +459,7 @@ impl App {
             return;
         }
         let p = self.prefs.clone();
+        crate::i18n::set_language(p.language);
         let first = self.applied_prefs.is_none();
         if self.applied_prefs.as_ref().is_some_and(|old| old.preview_output != p.preview_output) { self.stop_preview(); }
         crate::theme::set_key_notation(p.key_notation);
@@ -1364,7 +1367,7 @@ impl App {
         left.label(RichText::new("ClubCraft").size(15.0).strong().color(theme::TEXT));
 
         // ---- centre: view switcher (segmented control)
-        let views = [(View::Home, "Home", "⌘1"), (View::Library, "Library", "⌘2"), (View::Studio, "Studio", "⌘3"), (View::Live, "Live", "⌘4")];
+        let views = [(View::Home, crate::i18n::t_static("Home"), "⌘1"), (View::Library, crate::i18n::t_static("Library"), "⌘2"), (View::Studio, crate::i18n::t_static("Studio"), "⌘3"), (View::Live, crate::i18n::t_static("Live"), "⌘4")];
         let (seg_w, seg_h, pad) = (92.0, 28.0, 3.0);
         let track = Rect::from_center_size(pos2(full.center().x, cy), vec2(seg_w * views.len() as f32 + 2.0 * pad, seg_h + 2.0 * pad));
         p.rect_filled(track, 9.0, theme::SEG_TRACK);

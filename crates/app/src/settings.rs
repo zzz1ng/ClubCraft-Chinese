@@ -220,9 +220,9 @@ impl Settings {
             ui.set_width(800.0);
             ui.set_height(560.0);
             ui.horizontal(|ui| {
-                ui.label(RichText::new("Settings").size(20.0).strong());
+                ui.label(RichText::new(crate::i18n::t("Settings")).size(20.0).strong());
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    close = close_button(ui).on_hover_text("Close (Esc)").clicked();
+                    close = close_button(ui).on_hover_text(crate::i18n::t("Close (Esc)")).clicked();
                 });
             });
             ui.add_space(10.0);
@@ -231,7 +231,7 @@ impl Settings {
                     ui.set_width(170.0);
                     ui.spacing_mut().item_spacing.y = 2.0;
                     for t in Tab::ALL {
-                        if nav_item(ui, t.label(), self.tab == t).clicked() {
+                        if nav_item(ui, &crate::i18n::t(t.label()), self.tab == t).clicked() {
                             self.tab = t;
                         }
                     }
@@ -687,7 +687,14 @@ fn row(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui)) {
 }
 
 fn general_ui(ui: &mut Ui, p: &mut Prefs) {
-    section(ui, "General");
+    section(ui, &crate::i18n::t("General"));
+    row(ui, &crate::i18n::t("Interface language"), |ui| {
+        for language in crate::i18n::Language::ALL {
+            if ui.selectable_value(&mut p.language, language, language.label()).clicked() {
+                crate::i18n::set_language(language);
+            }
+        }
+    });
     row_choice(ui, "Key notation", |ui| {
         ui.selectable_value(&mut p.key_notation, KeyNotation::Camelot, "Camelot (8A)");
         ui.selectable_value(&mut p.key_notation, KeyNotation::OpenKey, "Open Key (1m)");

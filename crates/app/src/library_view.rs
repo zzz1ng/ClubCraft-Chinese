@@ -101,7 +101,8 @@ impl LibraryView {
     /// Draw the table. `compact` hides less important columns (used under the decks).
     pub fn ui(&mut self, ui: &mut egui::Ui, sh: &Shared, compact: bool, actions: &mut Vec<LibraryAction>) {
         ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut self.search).hint_text("🔍 Search artist, title, genre, folder…").desired_width(260.0));
+            let hint = if crate::i18n::language() == crate::i18n::Language::Chinese { "🔍 搜索歌手、标题、流派、文件夹…" } else { "🔍 Search artist, title, genre, folder…" };
+            ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(hint).desired_width(260.0));
             if !self.search.is_empty() && ui.small_button("✕").clicked() {
                 self.search.clear();
             }
@@ -112,7 +113,7 @@ impl LibraryView {
                 self.folder = None;
             }
             if !sh.folders.is_empty() {
-                let label = chosen.map_or("All folders", |f| f.name.as_str());
+                let label = chosen.map_or(crate::i18n::t_static("All folders"), |f| f.name.as_str());
                 egui::ComboBox::from_id_salt(("folder", compact)).selected_text(crate::studio::truncate(label, 34)).width(180.0).show_ui(ui, |ui| {
                     ui.set_min_width(260.0);
                     if ui.selectable_label(self.folder.is_none(), "All folders").clicked() {
