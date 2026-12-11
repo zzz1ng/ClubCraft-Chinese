@@ -71,9 +71,9 @@ mod imp {
                 "ClubCraft",
                 true,
                 &[
-                    &PredefinedMenuItem::about(Some("About ClubCraft"), Some(about)),
+                    &PredefinedMenuItem::about(Some("关于 ClubCraft"), Some(about)),
                     &PredefinedMenuItem::separator(),
-                    &item("settings", "Settings…", Some((cmd, Code::Comma))),
+                    &item("settings", "设置…", Some((cmd, Code::Comma))),
                     &PredefinedMenuItem::separator(),
                     &PredefinedMenuItem::services(None),
                     &PredefinedMenuItem::separator(),
@@ -86,32 +86,32 @@ mod imp {
             )
             .ok()?;
             let file = Submenu::with_items(
-                "File",
+                "文件",
                 true,
                 &[
-                    &item("new-mix", "New Mix", Some((cmd, Code::KeyN))),
-                    &item("add-music", "Add Music Folder…", Some((cmd, Code::KeyO))),
-                    &item("save-mix", "Save Mix", Some((cmd, Code::KeyS))),
+                    &item("new-mix", "新建混音", Some((cmd, Code::KeyN))),
+                    &item("add-music", "添加音乐文件夹…", Some((cmd, Code::KeyO))),
+                    &item("save-mix", "保存混音", Some((cmd, Code::KeyS))),
                     &PredefinedMenuItem::separator(),
-                    &item("import-djs", "Import DJ.Studio Projects", None),
-                    &item("export-mix", "Export Mix as Audio…", Some((cmd, Code::KeyE))),
-                    &item("export-vdj", "Export Cues to VirtualDJ…", None),
+                    &item("import-djs", "导入 DJ.Studio 项目", None),
+                    &item("export-mix", "将混音导出为音频…", Some((cmd, Code::KeyE))),
+                    &item("export-vdj", "将标记导出到 VirtualDJ…", None),
                     &PredefinedMenuItem::separator(),
-                    &item("data-folder", "Show Data Folder", None),
+                    &item("data-folder", "显示数据文件夹", None),
                     &PredefinedMenuItem::separator(),
                     &PredefinedMenuItem::close_window(None),
                 ],
             )
             .ok()?;
             let edit = Submenu::with_items(
-                "Edit",
+                "编辑",
                 true,
                 &[
                     // ClubCraft's own undo (the system items would swallow ⌘Z for the window's
                     // empty undo manager). No key equivalents: ⌘Z / ⇧⌘Z reach the app, so
                     // text fields keep their own undo too.
-                    &item("undo", "Undo Mix Edit  (⌘Z)", None),
-                    &item("redo", "Redo Mix Edit  (⇧⌘Z)", None),
+                    &item("undo", "撤销混音编辑  (⌘Z)", None),
+                    &item("redo", "重做混音编辑  (⇧⌘Z)", None),
                     &PredefinedMenuItem::separator(),
                     &PredefinedMenuItem::cut(None),
                     &PredefinedMenuItem::copy(None),
@@ -121,23 +121,23 @@ mod imp {
             )
             .ok()?;
             let view = Submenu::with_items(
-                "View",
+                "视图",
                 true,
                 &[
-                    &item("view-home", "Home", Some((cmd, Code::Digit1))),
-                    &item("view-library", "Library", Some((cmd, Code::Digit2))),
-                    &item("view-studio", "Studio", Some((cmd, Code::Digit3))),
-                    &item("view-live", "Live", Some((cmd, Code::Digit4))),
+                    &item("view-home", "首页", Some((cmd, Code::Digit1))),
+                    &item("view-library", "音乐库", Some((cmd, Code::Digit2))),
+                    &item("view-studio", "工具", Some((cmd, Code::Digit3))),
+                    &item("view-live", "直播", Some((cmd, Code::Digit4))),
                     &PredefinedMenuItem::separator(),
-                    &item("mashups", "Mashup finder…", Some((cmd | Modifiers::SHIFT, Code::KeyM))),
+                    &item("mashups", "混搭查找器…", Some((cmd | Modifiers::SHIFT, Code::KeyM))),
                     &PredefinedMenuItem::separator(),
                     &PredefinedMenuItem::fullscreen(None),
                 ],
             )
             .ok()?;
-            let playback = Submenu::with_items("Playback", true, &[&item("play-pause", "Play / Pause Mix", None)]).ok()?;
-            let window = Submenu::with_items("Window", true, &[&PredefinedMenuItem::minimize(None), &PredefinedMenuItem::fullscreen(None)]).ok()?;
-            let help = Submenu::with_items("Help", true, &[&item("help", "ClubCraft Help", None)]).ok()?;
+            let playback = Submenu::with_items("播放", true, &[&item("play-pause", "播放 / 暂停混音", None)]).ok()?;
+            let window = Submenu::with_items("窗口", true, &[&PredefinedMenuItem::minimize(None), &PredefinedMenuItem::fullscreen(None)]).ok()?;
+            let help = Submenu::with_items("帮助", true, &[&item("help", "ClubCraft 帮助", None)]).ok()?;
             let menu = Menu::with_items(&[&app_menu, &file, &edit, &view, &playback, &window, &help]).ok()?;
             menu.init_for_nsapp();
             log::info!("native menu bar installed");

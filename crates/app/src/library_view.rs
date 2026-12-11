@@ -116,7 +116,7 @@ impl LibraryView {
                 let label = chosen.map_or(crate::i18n::t_static("All folders"), |f| f.name.as_str());
                 egui::ComboBox::from_id_salt(("folder", compact)).selected_text(crate::studio::truncate(label, 34)).width(180.0).show_ui(ui, |ui| {
                     ui.set_min_width(260.0);
-                    if ui.selectable_label(self.folder.is_none(), "All folders").clicked() {
+                    if ui.selectable_label(self.folder.is_none(), crate::i18n::t("All folders")).clicked() {
                         self.folder = None;
                     }
                     ui.separator();
@@ -137,17 +137,17 @@ impl LibraryView {
             let label = match (self.mix, self.playlist) {
                 (Some(m), _) => sh.mix_tracks.iter().find(|x| x.0 == m).map(|x| x.1.clone()).unwrap_or_default(),
                 (None, Some(p)) => sh.playlists.iter().find(|x| x.0 == p).map(|x| x.1.clone()).unwrap_or_default(),
-                (None, None) => "All tracks".to_string(),
+                (None, None) => crate::i18n::t("All tracks"),
             };
             egui::ComboBox::from_id_salt(("pl", compact)).selected_text(crate::studio::truncate(&label, 34)).width(230.0).show_ui(ui, |ui| {
                 ui.set_min_width(260.0);
-                if ui.selectable_label(self.mix.is_none() && self.playlist.is_none(), "All tracks").clicked() {
+                if ui.selectable_label(self.mix.is_none() && self.playlist.is_none(), crate::i18n::t("All tracks")).clicked() {
                     self.mix = None;
                     self.playlist = None;
                 }
                 if !sh.playlists.is_empty() {
                     ui.separator();
-                    ui.label(RichText::new("Playlists").size(11.0).color(theme::TEXT_DIM));
+                    ui.label(RichText::new(crate::i18n::t("Playlists")).size(11.0).color(theme::TEXT_DIM));
                     for (id, name) in &sh.playlists {
                         if ui.selectable_label(self.mix.is_none() && self.playlist == Some(*id), name).clicked() {
                             self.playlist = Some(*id);
@@ -157,7 +157,7 @@ impl LibraryView {
                 }
                 if !sh.mix_tracks.is_empty() {
                     ui.separator();
-                    ui.label(RichText::new("Mixes").size(11.0).color(theme::TEXT_DIM));
+                    ui.label(RichText::new(crate::i18n::t("Mixes")).size(11.0).color(theme::TEXT_DIM));
                     egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
                         for (id, name, tracks) in &sh.mix_tracks {
                             if ui.selectable_label(self.mix == Some(*id), format!("{name}  ({})", tracks.len())).clicked() {
@@ -170,7 +170,7 @@ impl LibraryView {
                 }
             });
             let n = if self.mix.is_some() || self.playlist.is_some() || self.folder.is_some() || !self.search.is_empty() { self.visible(sh).len() } else { sh.tracks.len() };
-            ui.label(RichText::new(format!("{n} tracks")).color(theme::TEXT_DIM));
+            ui.label(RichText::new(format!("{n} {}", crate::i18n::t("tracks"))).color(theme::TEXT_DIM));
         });
         sh.preview.label(ui);
         let source = if compact {
@@ -215,16 +215,16 @@ impl LibraryView {
             .header(20.0, |mut h| {
                 h.col(|ui| header(ui, "", None));
                 h.col(|ui| header(ui, "", None));
-                h.col(|ui| header(ui, "Title", Some(SortBy::Title)));
-                h.col(|ui| header(ui, "Artist", Some(SortBy::Artist)));
+                h.col(|ui| header(ui, &crate::i18n::t("Title"), Some(SortBy::Title)));
+                h.col(|ui| header(ui, &crate::i18n::t("Artist"), Some(SortBy::Artist)));
                 h.col(|ui| header(ui, "BPM", Some(SortBy::Bpm)));
-                h.col(|ui| header(ui, "Key", Some(SortBy::Key)));
-                h.col(|ui| header(ui, "Nrg", Some(SortBy::Energy)));
-                h.col(|ui| header(ui, "Time", Some(SortBy::Duration)));
+                h.col(|ui| header(ui, &crate::i18n::t("Key"), Some(SortBy::Key)));
+                h.col(|ui| header(ui, &crate::i18n::t("Nrg"), Some(SortBy::Energy)));
+                h.col(|ui| header(ui, &crate::i18n::t("Time"), Some(SortBy::Duration)));
                 if !compact {
-                    h.col(|ui| header(ui, "Genre", None));
+                    h.col(|ui| header(ui, &crate::i18n::t("Genre"), None));
                 }
-                h.col(|ui| header(ui, "Status", None));
+                h.col(|ui| header(ui, &crate::i18n::t("Status"), None));
             })
             .body(|body| {
                 body.rows(20.0, rows.len(), |mut row| {
@@ -243,7 +243,7 @@ impl LibraryView {
                         let c = if has_stems { theme::OK } else if a.is_some_and(|a| a.version > 0) { theme::TEXT_DIM } else { theme::LINE };
                         let (r, resp) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
                         ui.painter().circle_filled(r.center(), if has_stems { 4.5 } else { 3.0 }, c);
-                        resp.on_hover_text(if has_stems { "Stems ready" } else { "No stems yet" });
+                        resp.on_hover_text(if has_stems { crate::i18n::t("Stems ready") } else { crate::i18n::t("No stems yet") });
                     });
                     row.col(|ui| {
                         ui.label(&t.title);
@@ -279,10 +279,10 @@ impl LibraryView {
                         if let Some(st) = sh.job_status.get(&Some(t.id)) {
                             ui.add(egui::ProgressBar::new(st.frac).text(RichText::new(&st.label).size(10.0)).desired_height(14.0));
                         } else if a.is_none_or(|a| a.version == 0) {
-                            ui.label(RichText::new("not analysed").color(theme::TEXT_DIM).size(10.5));
+                            ui.label(RichText::new(crate::i18n::t("not analysed")).color(theme::TEXT_DIM).size(10.5));
                         } else if sh.cue_counts.get(&t.id).copied().unwrap_or(0) > 0 || a.is_some_and(|a| !a.cues.is_empty()) {
                             let n = a.map(|a| a.cues.iter().filter(|c| c.slot.is_some()).count()).unwrap_or(0);
-                            ui.label(RichText::new(format!("{n} cues")).color(theme::TEXT_DIM).size(10.5));
+                            ui.label(RichText::new(format!("{n} {}", crate::i18n::t("cues"))).color(theme::TEXT_DIM).size(10.5));
                         }
                     });
                     let resp = row.response();
@@ -322,34 +322,34 @@ impl LibraryView {
                     resp.context_menu(|ui| {
                         let ids: Vec<TrackId> = if self.selected.contains(&t.id) { self.selected.iter().copied().collect() } else { vec![t.id] };
                         for d in 0..sh.deck_count {
-                            if ui.button(format!("Load on deck {}", (b'A' + d as u8) as char)).clicked() {
+                            if ui.button(format!("{} {}", crate::i18n::t("Load on deck"), (b'A' + d as u8) as char)).clicked() {
                                 actions.push(LibraryAction::LoadDeck(t.id, d));
                                 ui.close();
                             }
                         }
-                        if ui.button("Add to studio mix").clicked() {
+                        if ui.button(crate::i18n::t("Add to studio mix")).clicked() {
                             actions.push(LibraryAction::AddToMix(ids.clone()));
                             ui.close();
                         }
                         ui.separator();
-                        if ui.button("Analyse + separate stems").clicked() {
+                        if ui.button(crate::i18n::t("Analyse + separate stems")).clicked() {
                             actions.push(LibraryAction::Process(ids.clone()));
                             ui.close();
                         }
-                        if sh.analyses.get(&t.id).is_some_and(|a| a.stems_model.is_some()) && ui.button("🎤 Find mashups for the vocals").clicked() {
+                        if sh.analyses.get(&t.id).is_some_and(|a| a.stems_model.is_some()) && ui.button(crate::i18n::t("🎤 Find mashups for the vocals")).clicked() {
                             actions.push(LibraryAction::FindMashups(t.id));
                             ui.close();
                         }
-                        if ui.button("Re-analyse (keep stems)").clicked() {
+                        if ui.button(crate::i18n::t("Re-analyse (keep stems)")).clicked() {
                             actions.push(LibraryAction::Reanalyze(ids.clone()));
                             ui.close();
                         }
-                        if ui.button(format!("Show in {}", crate::platform::file_manager())).clicked() {
+                        if ui.button(format!("{} {}", crate::i18n::t("Show in"), crate::platform::file_manager())).clicked() {
                             actions.push(LibraryAction::Reveal(t.id));
                             ui.close();
                         }
                         ui.separator();
-                        if ui.button("Remove from library").clicked() {
+                        if ui.button(crate::i18n::t("Remove from library")).clicked() {
                             actions.push(LibraryAction::Remove(ids));
                             ui.close();
                         }

@@ -54,12 +54,12 @@ impl Tab {
 
     fn label(self) -> (&'static str, &'static str) {
         match self {
-            Tab::Zoom => ("🔍", "Zoom"),
-            Tab::Playlist => ("☰", "Playlist"),
-            Tab::Transition => ("🔀", "Transition"),
-            Tab::Track => ("🎵", "Track"),
-            Tab::Mashups => ("🎤", "Mashups"),
-            Tab::Master => ("🔊", "Master"),
+            Tab::Zoom => ("🔍", crate::i18n::t_static("Zoom")),
+            Tab::Playlist => ("☰", crate::i18n::t_static("Playlist")),
+            Tab::Transition => ("🔀", crate::i18n::t_static("Transition")),
+            Tab::Track => ("🎵", crate::i18n::t_static("Track")),
+            Tab::Mashups => ("🎤", crate::i18n::t_static("Mashups")),
+            Tab::Master => ("🔊", crate::i18n::t_static("Master")),
         }
     }
 }

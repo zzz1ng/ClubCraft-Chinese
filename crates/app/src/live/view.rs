@@ -22,11 +22,11 @@ impl PadMode {
     const ALL: [PadMode; 5] = [PadMode::HotCues, PadMode::Stems, PadMode::Loops, PadMode::Roll, PadMode::BeatJump];
     fn label(self) -> &'static str {
         match self {
-            PadMode::HotCues => "Hot Cues",
-            PadMode::Stems => "Stems",
-            PadMode::Loops => "Loop",
-            PadMode::Roll => "Roll",
-            PadMode::BeatJump => "Jump",
+            PadMode::HotCues => crate::i18n::t_static("Hot Cues"),
+            PadMode::Stems => crate::i18n::t_static("Stems"),
+            PadMode::Loops => crate::i18n::t_static("Loop"),
+            PadMode::Roll => crate::i18n::t_static("Roll"),
+            PadMode::BeatJump => crate::i18n::t_static("Jump"),
         }
     }
 }

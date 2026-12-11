@@ -1393,11 +1393,11 @@ impl App {
         right.spacing_mut().item_spacing.x = 8.0;
         let ui = &mut right;
         let icon = |t: &str| egui::Button::new(RichText::new(t).size(15.0).color(theme::TEXT_DIM)).frame(false).min_size(vec2(30.0, 30.0)).corner_radius(7.0);
-        if ui.add(icon("⚙")).on_hover_text("Settings  ⌘,").clicked() {
+        if ui.add(icon("⚙")).on_hover_text(crate::i18n::t("Settings  ⌘,")).clicked() {
             self.settings.open = !self.settings.open;
         }
-        if ui.add(icon("+")).on_hover_text("Add a music folder").clicked() {
-            if let Some(folders) = rfd::FileDialog::new().set_title("Add music folder").pick_folders() {
+        if ui.add(icon("+")).on_hover_text(crate::i18n::t("Add a music folder")).clicked() {
+            if let Some(folders) = rfd::FileDialog::new().set_title(crate::i18n::t("Add music folder")).pick_folders() {
                 self.jobs.import(folders, true);
             }
         }

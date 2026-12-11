@@ -296,22 +296,22 @@ impl Settings {
         let mut master = master_pair(&cfg);
         let mut cue = cue_pair(&cfg);
         egui::Grid::new("master_output").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label("Device");
-            egui::ComboBox::from_id_salt("dev").width(300.0).selected_text(device_label(&self.devices, cfg.device.as_deref(), "System default")).show_ui(ui, |ui| {
-                ui.selectable_value(&mut cfg.device, None, "System default");
+            ui.label(crate::i18n::t("Device"));
+            egui::ComboBox::from_id_salt("dev").width(300.0).selected_text(crate::i18n::t(&device_label(&self.devices, cfg.device.as_deref(), "System default"))).show_ui(ui, |ui| {
+                ui.selectable_value(&mut cfg.device, None, crate::i18n::t("System default"));
                 for d in &self.devices {
                     ui.add_enabled_ui(!d.id.is_empty(), |ui| { ui.selectable_value(&mut cfg.device, Some(d.id.clone()), device_choice(d, &self.devices)); });
                 }
             });
             ui.end_row();
-            ui.label("Channels");
+            ui.label(crate::i18n::t("Channels"));
             channel_pair(ui, "master_channels", &mut master, output_channels(&self.devices, cfg.device.as_deref()), None);
             ui.end_row();
         });
         let previous_routing = cfg.headphones;
         section(ui, "Headphones");
         egui::Grid::new("headphone_output").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label("Routing / device");
+            ui.label(crate::i18n::t("Routing / device"));
             let label = match cfg.headphones {
                 HeadphoneRouting::Auto => "Auto (outputs 3/4 if available)".into(),
                 HeadphoneRouting::Off => "Off".into(),
@@ -659,7 +659,7 @@ fn check(ui: &mut Ui, value: &mut bool, label: &str) -> egui::Response {
 
 fn section(ui: &mut Ui, title: &str) {
     ui.add_space(2.0);
-    ui.label(RichText::new(title).size(16.0).strong());
+    ui.label(RichText::new(crate::i18n::t(title)).size(16.0).strong());
     ui.add_space(6.0);
 }
 
@@ -674,14 +674,14 @@ fn row_choice(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui)) {
 }
 
 fn hint(ui: &mut Ui, text: &str) {
-    ui.label(RichText::new(text).size(11.0).color(theme::TEXT_DIM));
+    ui.label(RichText::new(crate::i18n::t(text)).size(11.0).color(theme::TEXT_DIM));
 }
 
 fn row(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui)) {
     ui.horizontal(|ui| {
         // labels left-aligned in a fixed column, like a form
         let (r, _) = ui.allocate_exact_size(egui::vec2(170.0, 26.0), egui::Sense::hover());
-        ui.painter().text(r.left_center(), egui::Align2::LEFT_CENTER, label, egui::FontId::proportional(13.0), theme::TEXT_DIM);
+        ui.painter().text(r.left_center(), egui::Align2::LEFT_CENTER, crate::i18n::t(label), egui::FontId::proportional(13.0), theme::TEXT_DIM);
         add(ui);
     });
 }
@@ -728,18 +728,18 @@ fn general_ui(ui: &mut Ui, p: &mut Prefs) {
 fn decks_ui(ui: &mut Ui, p: &mut Prefs) {
     section(ui, "Decks");
     row_choice(ui, "Cue button", |ui| {
-        ui.selectable_value(&mut p.cue_button, CueButton::Cdj, "CDJ").on_hover_text("Stopped: set / preview the cue. Playing: back to the cue and stop.");
-        ui.selectable_value(&mut p.cue_button, CueButton::Hold, "Hold").on_hover_text("Plays while held, returns on release");
-        ui.selectable_value(&mut p.cue_button, CueButton::Cup, "Cue-up-play").on_hover_text("Release starts playback from the cue");
+        ui.selectable_value(&mut p.cue_button, CueButton::Cdj, "CDJ").on_hover_text(crate::i18n::t("Stopped: set / preview the cue. Playing: back to the cue and stop."));
+        ui.selectable_value(&mut p.cue_button, CueButton::Hold, crate::i18n::t("Hold")).on_hover_text(crate::i18n::t("Plays while held, returns on release"));
+        ui.selectable_value(&mut p.cue_button, CueButton::Cup, crate::i18n::t("Cue-up-play")).on_hover_text(crate::i18n::t("Release starts playback from the cue"));
     });
     row_choice(ui, "Hot cue while stopped", |ui| {
-        ui.selectable_value(&mut p.hot_cue_press, HotCuePress::Preview, "Preview while held");
-        ui.selectable_value(&mut p.hot_cue_press, HotCuePress::Play, "Start playing");
+        ui.selectable_value(&mut p.hot_cue_press, HotCuePress::Preview, crate::i18n::t("Preview while held"));
+        ui.selectable_value(&mut p.hot_cue_press, HotCuePress::Play, crate::i18n::t("Start playing"));
     });
     row_choice(ui, "Park loaded track at", |ui| {
-        ui.selectable_value(&mut p.load_position, LoadPosition::FirstBeat, "First beat");
-        ui.selectable_value(&mut p.load_position, LoadPosition::MixIn, "Mix-in cue");
-        ui.selectable_value(&mut p.load_position, LoadPosition::FileStart, "Start of file");
+        ui.selectable_value(&mut p.load_position, LoadPosition::FirstBeat, crate::i18n::t("First beat"));
+        ui.selectable_value(&mut p.load_position, LoadPosition::MixIn, crate::i18n::t("Mix-in cue"));
+        ui.selectable_value(&mut p.load_position, LoadPosition::FileStart, crate::i18n::t("Start of file"));
     });
     row_choice(ui, "Default pitch range", |ui| {
         for r in [6u32, 8, 10, 16, 25, 50, 100] {
@@ -762,15 +762,15 @@ fn decks_ui(ui: &mut Ui, p: &mut Prefs) {
 fn mixer_ui(ui: &mut Ui, p: &mut Prefs) {
     section(ui, "Mixer");
     row_choice(ui, "Crossfader curve", |ui| {
-        ui.selectable_value(&mut p.crossfader_curve, XfCurve::Smooth, "Smooth");
-        ui.selectable_value(&mut p.crossfader_curve, XfCurve::Full, "Full");
-        ui.selectable_value(&mut p.crossfader_curve, XfCurve::Cut, "Cut");
-        ui.selectable_value(&mut p.crossfader_curve, XfCurve::Scratch, "Scratch");
+        ui.selectable_value(&mut p.crossfader_curve, XfCurve::Smooth, crate::i18n::t("Smooth"));
+        ui.selectable_value(&mut p.crossfader_curve, XfCurve::Full, crate::i18n::t("Full"));
+        ui.selectable_value(&mut p.crossfader_curve, XfCurve::Cut, crate::i18n::t("Cut"));
+        ui.selectable_value(&mut p.crossfader_curve, XfCurve::Scratch, crate::i18n::t("Scratch"));
     });
     row_choice(ui, "Channel fader curve", |ui| {
-        ui.selectable_value(&mut p.fader_curve, FaderLaw::Linear, "Linear");
-        ui.selectable_value(&mut p.fader_curve, FaderLaw::Smooth, "Smooth");
-        ui.selectable_value(&mut p.fader_curve, FaderLaw::Fast, "Fast");
+        ui.selectable_value(&mut p.fader_curve, FaderLaw::Linear, crate::i18n::t("Linear"));
+        ui.selectable_value(&mut p.fader_curve, FaderLaw::Smooth, crate::i18n::t("Smooth"));
+        ui.selectable_value(&mut p.fader_curve, FaderLaw::Fast, crate::i18n::t("Fast"));
     });
     row(ui, "Auto gain", |ui| {
         check(ui, &mut p.auto_gain, "Match the loudness of every track");
@@ -784,8 +784,8 @@ fn mixer_ui(ui: &mut Ui, p: &mut Prefs) {
 fn waveforms_ui(ui: &mut Ui, p: &mut Prefs) {
     section(ui, "Waveforms");
     row_choice(ui, "Colours", |ui| {
-        ui.selectable_value(&mut p.stem_waveforms, true, "By stem");
-        ui.selectable_value(&mut p.stem_waveforms, false, "By frequency band");
+        ui.selectable_value(&mut p.stem_waveforms, true, crate::i18n::t("By stem"));
+        ui.selectable_value(&mut p.stem_waveforms, false, crate::i18n::t("By frequency band"));
     });
     row(ui, "Stem palette", |ui| {
         egui::Frame::new().fill(theme::SEG_TRACK).corner_radius(8.0).inner_margin(egui::Margin::same(3)).show(ui, |ui| {
@@ -829,13 +829,13 @@ fn analysis_ui(ui: &mut Ui, p: &mut Prefs, actions: &mut Vec<SettingsAction>) {
     ];
     row_choice(ui, "Quality for playback", |ui| {
         for (q, l, h) in qualities {
-            ui.selectable_value(&mut p.stem_quality, q.to_string(), l).on_hover_text(h);
+            ui.selectable_value(&mut p.stem_quality, q.to_string(), crate::i18n::t(l)).on_hover_text(crate::i18n::t(h));
         }
     });
     hint(ui, "Used for the decks, the studio and background separation. A deck plays a track while its stems are separated: with Fast the part under the playhead has stems within a second, with Best after about 15 s.");
     row_choice(ui, "Quality for export", |ui| {
         for (q, l, h) in qualities {
-            ui.selectable_value(&mut p.export_stem_quality, q.to_string(), l).on_hover_text(h);
+            ui.selectable_value(&mut p.export_stem_quality, q.to_string(), crate::i18n::t(l)).on_hover_text(crate::i18n::t(h));
         }
     });
     hint(ui, "Before a mix is rendered, the parts of its tracks that play stem automation (the stem transitions, ±3 s) are separated in this quality if their stems are weaker; the rest of each track needs no stems. The better parts are kept for playback too.");
@@ -864,9 +864,9 @@ fn studio_ui(ui: &mut Ui, p: &mut Prefs) {
         });
     });
     row_choice(ui, "Transition length", |ui| {
-        ui.selectable_value(&mut p.transition_bars, None, "Auto");
+        ui.selectable_value(&mut p.transition_bars, None, crate::i18n::t("Auto"));
         for b in [4u32, 8, 16, 32] {
-            ui.selectable_value(&mut p.transition_bars, Some(b), format!("{b} bars"));
+            ui.selectable_value(&mut p.transition_bars, Some(b), format!("{b} {}", crate::i18n::t("bars")));
         }
     });
     hint(ui, "Auto picks the length from the outro of the outgoing and the intro of the incoming track. Stem transitions fall back to a bass swap for tracks without stems.");

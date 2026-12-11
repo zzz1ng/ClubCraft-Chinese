@@ -74,9 +74,9 @@ pub enum HomeAction {
 fn fmt_dur(s: f64) -> String {
     let m = (s / 60.0).round() as i64;
     if m >= 60 {
-        format!("{}h {:02}m", m / 60, m % 60)
+        format!("{} \u{5c0f}\u{65f6} {:02} \u{5206}\u{949f}", m / 60, m % 60)
     } else {
-        format!("{m} min")
+        format!("{} \u{5206}\u{949f}", m)
     }
 }
 
@@ -84,10 +84,10 @@ pub(crate) fn fmt_date(ts: i64) -> String {
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
     let d = (now - ts).max(0);
     match d {
-        0..=119 => "just now".into(),
-        120..=7199 => format!("{} min ago", d / 60),
-        7200..=172_799 => format!("{} h ago", d / 3600),
-        _ => format!("{} days ago", d / 86_400),
+        0..=119 => crate::i18n::t("just now"),
+        120..=7199 => format!("{} {}", d / 60, crate::i18n::t("min ago")),
+        7200..=172_799 => format!("{} {}", d / 3600, crate::i18n::t("h ago")),
+        _ => format!("{} {}", d / 86_400, crate::i18n::t("days ago")),
     }
 }
 
@@ -151,7 +151,7 @@ impl HomeView {
         let mut x = hr.left() + 12.0;
         for (k, (name, cw)) in ["NAME", "TRACKS", "LENGTH", "EDITED"].iter().zip(cols).enumerate() {
             let pos = if k == 0 { pos2(x, hr.center().y) } else { pos2(x + cw - 12.0, hr.center().y) };
-            p.text(pos, if k == 0 { Align2::LEFT_CENTER } else { Align2::RIGHT_CENTER }, *name, FontId::proportional(11.0), theme::TEXT_DIM);
+            p.text(pos, if k == 0 { Align2::LEFT_CENTER } else { Align2::RIGHT_CENTER }, crate::i18n::t(name), FontId::proportional(11.0), theme::TEXT_DIM);
             x += cw;
         }
         p.line_segment([hr.left_bottom(), hr.right_bottom()], Stroke::new(1.0, theme::LINE));
@@ -160,8 +160,8 @@ impl HomeView {
         if mixes.is_empty() {
             ui.add_space(30.0);
             ui.vertical_centered(|ui| {
-                ui.label(RichText::new("No mixes yet").size(15.0).color(theme::TEXT));
-                ui.label(RichText::new("Create one on the right, or import your DJ.Studio projects.").color(theme::TEXT_DIM));
+                ui.label(RichText::new(crate::i18n::t("No mixes yet")).size(15.0).color(theme::TEXT));
+                ui.label(RichText::new(crate::i18n::t("Create one on the right, or import your DJ.Studio projects.")).color(theme::TEXT_DIM));
             });
             return;
         }
@@ -181,13 +181,13 @@ impl HomeView {
             .inner_margin(18.0)
             .show(&mut ui.new_child(egui::UiBuilder::new().max_rect(r).layout(egui::Layout::top_down(egui::Align::Min))), |ui| {
                 ui.set_width(r.width() - 36.0);
-                ui.label(RichText::new("New mix").size(16.0).strong().color(theme::TEXT));
+                ui.label(RichText::new(crate::i18n::t("New mix")).size(16.0).strong().color(theme::TEXT));
                 ui.add_space(10.0);
-                ui.add(egui::TextEdit::singleline(&mut self.new_name).hint_text("Mix name, e.g. Friday Warm-up").desired_width(f32::INFINITY).margin(vec2(10.0, 7.0)));
+                ui.add(egui::TextEdit::singleline(&mut self.new_name).hint_text(crate::i18n::t("Mix name, e.g. Friday Warm-up")).desired_width(f32::INFINITY).margin(vec2(10.0, 7.0)));
                 ui.add_space(12.0);
-                ui.label(RichText::new("Start from").size(11.5).color(theme::TEXT_DIM));
+                ui.label(RichText::new(crate::i18n::t("Start from")).size(11.5).color(theme::TEXT_DIM));
                 ui.add_space(4.0);
-                let opts = [(Source::Empty, "Empty".to_string(), true), (Source::Selection, format!("Selection ({})", selected.len()), !selected.is_empty()), (Source::AutoBuild, "Auto-build".to_string(), true)];
+                let opts = [(Source::Empty, crate::i18n::t("Empty"), true), (Source::Selection, format!("{} ({})", crate::i18n::t("Selection"), selected.len()), !selected.is_empty()), (Source::AutoBuild, crate::i18n::t("Auto-build"), true)];
                 if let Some(k) = segmented(ui, &opts.iter().map(|o| (o.1.as_str(), o.2)).collect::<Vec<_>>(), opts.iter().position(|o| o.0 == self.source)) {
                     self.source = opts[k].0;
                 }
@@ -195,7 +195,7 @@ impl HomeView {
                     ui.add_space(6.0);
                     let cur = match self.source {
                         Source::Playlist(id) => sh.playlists.iter().find(|p| p.0 == id).map(|p| p.1.clone()).unwrap_or_default(),
-                        _ => "From a playlist…".into(),
+                        _ => crate::i18n::t("From a playlist…"),
                     };
                     egui::ComboBox::from_id_salt("home-playlist").selected_text(cur).width(ui.available_width()).show_ui(ui, |ui| {
                         for (id, name) in &sh.playlists {
@@ -210,7 +210,7 @@ impl HomeView {
                     Source::AutoBuild => {
                         ui.add_space(8.0);
                         ui.horizontal(|ui| {
-                            ui.label(RichText::new("Tracks").color(theme::TEXT_DIM));
+                            ui.label(RichText::new(crate::i18n::t("Tracks")).color(theme::TEXT_DIM));
                             ui.add(egui::DragValue::new(&mut self.auto_count).range(2..=60));
                             ui.add_space(8.0);
                             ui.label(RichText::new("BPM").color(theme::TEXT_DIM));
@@ -223,13 +223,13 @@ impl HomeView {
                 };
                 if self.source != Source::Empty {
                     ui.add_space(6.0);
-                    ui.checkbox(&mut self.harmonize, "Harmonize order (key, tempo, energy)");
+                    ui.checkbox(&mut self.harmonize, crate::i18n::t("Harmonize order (key, tempo, energy)"));
                     let analysed = pool.iter().filter(|id| sh.analyses.get(id).is_some_and(|a| a.version > 0)).count();
-                    ui.label(RichText::new(format!("{} tracks · {} analysed", pool.len(), analysed)).size(11.5).color(theme::TEXT_DIM));
+                    ui.label(RichText::new(format!("{} {} · {} {}", pool.len(), crate::i18n::t("tracks"), analysed, crate::i18n::t("analysed"))).size(11.5).color(theme::TEXT_DIM));
                 }
                 ui.add_space(14.0);
-                let name = if self.new_name.trim().is_empty() { "New mix".to_string() } else { self.new_name.trim().to_string() };
-                if wide_button(ui, "Create mix", 36.0, true).clicked() {
+                let name = if self.new_name.trim().is_empty() { crate::i18n::t("New mix") } else { self.new_name.trim().to_string() };
+                if wide_button(ui, &crate::i18n::t("Create mix"), 36.0, true).clicked() {
                     out.push(HomeAction::NewMix { name, tracks: pool, harmonize: self.harmonize && self.source != Source::Empty });
                     self.new_name.clear();
                 }
